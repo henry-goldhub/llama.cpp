@@ -455,6 +455,12 @@ add_executable(${TEST_TARGET} test-c.c)
 target_link_libraries(${TEST_TARGET} PRIVATE llama)
 
 if (NOT LLAMA_USE_SYSTEM_GGML)
+    # Expert placement is CPU-only even though the headers live in the CUDA backend.
+    foreach(suite IN ITEMS geometry score plan exclusive storage)
+        llama_build_and_test(test-expert-${suite}.cpp LINK ggml-base)
+        target_include_directories(test-expert-${suite} PRIVATE ${PROJECT_SOURCE_DIR}/ggml/src/ggml-cuda)
+    endforeach()
+
     # Need non-public ggml{,-backend}-impl.h
     llama_build_and_test(test-gguf.cpp  LABEL behavior  LINK ggml)
     llama_build_and_test(test-alloc.cpp  LABEL "behavior backend"  LINK ggml)
